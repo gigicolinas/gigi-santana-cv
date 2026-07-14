@@ -11,7 +11,7 @@
      [2] WHATSAPP .............. busca: 34630257109  (formato: código país + número, sin +)
      [3] LINKEDIN .............. busca: linkedin.com/in/ggcolinas
      [4] TU DOMINIO (SEO) ...... busca: TU-DOMINIO.com  (aparece en las metas de abajo)
-     [5] GOOGLE ANALYTICS ...... busca: G-XXXXXXXXXX  (bloque comentado al final del <head>)
+     [5] GOOGLE ANALYTICS ...... ACTIVO (G-2JX4143T3C) — solo carga tras aceptar cookies
      [6] FORMSPREE ............. busca: TU_ID_FORMSPREE  (formulario comentado, ver README)
      ================================================================ -->
 <title>Gigi Colinas — Drive the CV · Santana Cars</title>
@@ -33,7 +33,7 @@
 <meta name="theme-color" content="#EFEDE8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400;500&family=Reggae+One&display=swap" rel="stylesheet">
 <style>
 :root{
   --paper:#EFEDE8; --ink:#111110; --mut:#77756E;
@@ -252,19 +252,23 @@ img{display:block;max-width:100%}
 }
 </style>
 
-<!-- ============ GOOGLE ANALYTICS (GA4) ============
-     Para activarlo: crea una propiedad en analytics.google.com,
-     copia tu ID (empieza por G-), sustituye G-XXXXXXXXXX en las
-     DOS líneas de abajo y borra las marcas de comentario <!- - y - ->
-
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<!-- ============ GOOGLE ANALYTICS (GA4) — con consentimiento RGPD ============
+     GA4 solo se carga si el visitante pulsa "Accept" en el banner de cookies
+     (ver bloque COOKIE CONSENT al final del <body>). ID: G-2JX4143T3C -->
 <script>
+  var GA_ID = 'G-2JX4143T3C';
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XXXXXXXXXX');
+  function loadGA(){
+    if(window.__gaLoaded) return; window.__gaLoaded = true;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+    document.head.appendChild(s);
+    gtag('js', new Date());
+    gtag('config', GA_ID, { anonymize_ip: true });
+  }
 </script>
-================================================== -->
 </head>
 <body>
 
@@ -490,6 +494,7 @@ var STATIONS = [
 ];
 
 /* ================= CANVAS SETUP ================= */
+if(document.fonts && document.fonts.load){ document.fonts.load('22px "Reggae One"'); }
 var cvs = document.getElementById('world'), ctx = cvs.getContext('2d');
 var css = getComputedStyle(document.documentElement),
     INK = css.getPropertyValue('--ink').trim(),
@@ -733,8 +738,14 @@ function showSlogan(t,s){
   sloganTimer=setTimeout(function(){sloganEl.classList.remove('on');},3400);
 }
 
-/* ---------- SHANGHAI skyline (China-era chapters) ---------- */
-var SH={x:3450,y:-780};
+/* ---------- SHANGHAI skyline (China-era chapters) ----------
+   Pegado al borde sur de la carretera en la curva de Growth Engine:
+   el coche pasa por delante y ve la ciudad. Libre del off-road (empieza en x:3640). */
+var SH={x:3350,y:530};
+/* city ground: clear trees/rocks around the skyline — it's a city, not an orchard */
+decor = decor.filter(function(d){
+  return !(d.x>SH.x-420 && d.x<SH.x+300 && d.y>SH.y-300 && d.y<SH.y+110);
+});
 function drawShanghai(){
   var bx=sx(SH.x), by=sy(SH.y);
   if(bx<-500||bx>W+500||by<-320||by>H+320) return;
@@ -772,9 +783,9 @@ function drawShanghai(){
   ctx.beginPath();ctx.roundRect(110,-92,74,92,2);ctx.fill();ctx.stroke();
   winGrid(110,-92,74,92,'#B9C1C9');
   ctx.restore();
-  /* label */
-  ctx.fillStyle='#6E675A';ctx.font='10px "IBM Plex Mono",monospace';ctx.textAlign='center';
-  ctx.fillText('SHANGHAI — 2012–2024', bx-70, by+30);
+  /* label — Reggae One, red, larger */
+  ctx.fillStyle='#B3242C';ctx.font='22px "Reggae One","IBM Plex Mono",monospace';ctx.textAlign='center';
+  ctx.fillText('SHANGHAI — 2012–2024', bx-58, by+48);
 }
 function winGrid(x,y,w,h,c){
   ctx.fillStyle=c;
@@ -1134,6 +1145,56 @@ if(!CanvasRenderingContext2D.prototype.roundRect){
     this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath();return this;
   };
 }
+})();
+</script>
+<!-- ============ COOKIE CONSENT — matches game palette, GA only after Accept ============ -->
+<style>
+#cookies{
+  position:fixed; left:50%; bottom:18px; transform:translate(-50%,140%);
+  z-index:60; max-width:min(560px,calc(100vw - 2*var(--pad)));
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  background:rgba(244,240,228,.92); backdrop-filter:blur(6px);
+  border:1px solid var(--line); border-radius:16px;
+  padding:12px 16px; box-shadow:0 10px 30px rgba(46,45,43,.12);
+  transition:transform .8s var(--ease), opacity .6s;
+  opacity:0; pointer-events:none;
+}
+#cookies.on{transform:translate(-50%,0); opacity:1; pointer-events:auto}
+#cookies p{font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink); line-height:1.7; flex:1 1 220px; margin:0}
+#cookies p b{color:#D9702E; font-weight:500}
+#cookies .ck-acts{display:flex; gap:8px; margin-left:auto}
+#cookies button{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.09em; text-transform:uppercase;
+  border-radius:999px; padding:9px 16px; transition:.25s;
+}
+#cookies .ck-ok{background:var(--ink); color:#EFEDE8; border:1px solid var(--ink)}
+#cookies .ck-ok:hover{background:#D9702E; border-color:#D9702E}
+#cookies .ck-no{border:1px solid var(--line); color:var(--mut); background:transparent}
+#cookies .ck-no:hover{color:var(--ink); border-color:var(--ink)}
+@media (max-width:520px){ #cookies{bottom:12px; padding:12px 14px} #cookies .ck-acts{margin-left:0; width:100%} #cookies button{flex:1} }
+</style>
+<div id="cookies" role="dialog" aria-label="Cookies">
+  <p><b>Route data.</b> One cookie — Google Analytics — to count laps. Nothing else.</p>
+  <div class="ck-acts">
+    <button class="ck-no" id="ckNo">Decline</button>
+    <button class="ck-ok" id="ckOk">Accept</button>
+  </div>
+</div>
+<script>
+(function(){
+  var KEY='gc-consent', box=document.getElementById('cookies');
+  var saved=null;
+  try{ saved=localStorage.getItem(KEY); }catch(e){}
+  if(saved==='yes'){ loadGA(); return; }
+  if(saved==='no'){ return; }
+  setTimeout(function(){ box.classList.add('on'); }, 1600);
+  function close(v){
+    try{ localStorage.setItem(KEY,v); }catch(e){}
+    box.classList.remove('on');
+    if(v==='yes') loadGA();
+  }
+  document.getElementById('ckOk').addEventListener('click', function(){ close('yes'); });
+  document.getElementById('ckNo').addEventListener('click', function(){ close('no'); });
 })();
 </script>
 </body>
